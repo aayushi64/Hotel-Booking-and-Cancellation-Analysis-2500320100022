@@ -1,0 +1,10 @@
+# raw dataset (re-downloadable from Kaggle, keep repo light and licence-safe)
+data/raw/*
+!data/raw/README.md
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+*.pyc
+.DS_Store
+# Power BI temp files
+*.pbix.tmp

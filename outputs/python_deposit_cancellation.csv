@@ -1,0 +1,4 @@
+deposit_type,total_bookings,cancelled_bookings,cancellation_rate_pct
+Non Refund,1038,983,94.7
+No Deposit,86058,22996,26.72
+Refundable,107,26,24.3

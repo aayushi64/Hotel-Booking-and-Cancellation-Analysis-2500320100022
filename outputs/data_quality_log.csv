@@ -1,0 +1,11 @@
+rule_id,issue,rows_affected,action
+R2a,Missing country,488,Filled with 'Unknown' (rows kept)
+R2b,Missing children count,4,Filled with 0
+R2c,"Missing agent (16,340) / company (112,593)",128933,Columns dropped - not used by any KPI
+R3,Exact duplicate booking rows,32020,Dropped (first occurrence kept)
+R4,Bookings with zero guests,166,Dropped (invalid booking)
+R5,Negative ADR (average daily rate),1,Dropped (impossible price)
+R7a,Zero-night stays,591,Kept for cancellation KPIs; excluded from night/revenue KPIs via is_zero_night flag
+R7b,"Extreme ADR outliers (> 319.65, Q3 + 3*IQR)",136,Kept for cancellation KPIs; excluded from price/revenue KPIs via is_adr_outlier flag
+R7c,ADR equal to 0 (complimentary / free bookings),1643,Kept (legitimate); mentioned in the report
+R8,is_canceled disagrees with reservation_status (Canceled/No-Show),0,Checked only - is_canceled is the KPI source (no-shows count as cancelled)

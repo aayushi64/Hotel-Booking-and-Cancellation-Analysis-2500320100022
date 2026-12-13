@@ -1,0 +1,26 @@
+lead_time_bucket,deposit_type,market_segment,total_bookings,cancelled_bookings,cancellation_rate_pct
+181-365 days,Non Refund,Groups,255,251,98.43
+181-365 days,No Deposit,Online TA,6296,3255,51.7
+91-180 days,No Deposit,Online TA,11775,5111,43.41
+31-90 days,No Deposit,Online TA,15234,5946,39.03
+8-30 days,No Deposit,Online TA,10266,3196,31.13
+181-365 days,No Deposit,Direct,778,197,25.32
+31-90 days,No Deposit,Corporate,501,117,23.35
+31-90 days,No Deposit,Direct,2217,452,20.39
+91-180 days,No Deposit,Direct,1652,314,19.01
+91-180 days,No Deposit,Groups,746,136,18.23
+8-30 days,No Deposit,Direct,2131,388,18.21
+31-90 days,No Deposit,Groups,957,171,17.87
+8-30 days,No Deposit,Groups,613,107,17.46
+181-365 days,No Deposit,Groups,1232,202,16.4
+181-365 days,No Deposit,Offline TA/TO,2456,394,16.04
+91-180 days,No Deposit,Offline TA/TO,3648,557,15.27
+8-30 days,No Deposit,Corporate,1054,154,14.61
+0-7 days,No Deposit,Groups,438,58,13.24
+31-90 days,No Deposit,Offline TA/TO,3590,439,12.23
+8-30 days,No Deposit,Offline TA/TO,2002,218,10.89
+0-7 days,No Deposit,Complementary,468,48,10.26
+0-7 days,No Deposit,Online TA,7926,691,8.72
+0-7 days,No Deposit,Direct,4979,374,7.51
+0-7 days,No Deposit,Corporate,2486,185,7.44
+0-7 days,No Deposit,Offline TA/TO,1663,114,6.86
