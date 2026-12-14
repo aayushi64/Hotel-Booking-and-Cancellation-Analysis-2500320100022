@@ -42,14 +42,14 @@ def add_result(
     results: list[dict],
     test_id: str,
     test_name: str,
-    passed: bool,
+    status: str,
     details: str,
 ) -> None:
     results.append(
         {
             "Test_ID": test_id,
             "Test_Name": test_name,
-            "Result": "PASS" if passed else "FAIL",
+            "Result": status,
             "Details": details,
         }
     )
@@ -60,7 +60,7 @@ def main() -> None:
 
     # T01: Dataset exists and loads non-empty
     if not DATA_PATH.exists():
-        add_result(results, "T01", "Dataset loaded successfully", False, f"File not found: {DATA_PATH}")
+        add_result(results, "T01", "Dataset loaded successfully", "FAIL", f"File not found: {DATA_PATH}")
         OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
         pd.DataFrame(results).to_csv(OUT_CSV, index=False)
         raise SystemExit(1)
@@ -70,7 +70,7 @@ def main() -> None:
         results,
         "T01",
         "Dataset loaded successfully",
-        len(df) > 0,
+        "PASS" if len(df) > 0 else "FAIL",
         f"Loaded {len(df):,} rows and {len(df.columns)} columns",
     )
 
@@ -92,7 +92,7 @@ def main() -> None:
         results,
         "T02",
         "Required columns and data types valid",
-        len(missing_cols) == 0 and len(non_numeric) == 0,
+        "PASS" if (len(missing_cols) == 0 and len(non_numeric) == 0) else "FAIL",
         "All required columns and numeric types valid"
         if not missing_cols and not non_numeric
         else f"Missing: {missing_cols}, Non-numeric: {non_numeric}",
@@ -109,7 +109,7 @@ def main() -> None:
         results,
         "T03",
         "No duplicate records",
-        dup_count == 0,
+        "PASS" if dup_count == 0 else "FAIL",
         f"Exact duplicate rows found: {dup_count}",
     )
 
@@ -120,7 +120,7 @@ def main() -> None:
         results,
         "T04",
         "Unique non-null booking IDs",
-        null_ids == 0 and unique_ids == len(df),
+        "PASS" if (null_ids == 0 and unique_ids == len(df)) else "FAIL",
         f"Unique IDs: {unique_ids:,} / {len(df):,}, Null IDs: {null_ids}",
     )
 
@@ -130,7 +130,7 @@ def main() -> None:
         results,
         "T05",
         "Valid cancellation values (0 or 1)",
-        invalid_cancel == 0,
+        "PASS" if invalid_cancel == 0 else "FAIL",
         f"Invalid is_canceled rows: {invalid_cancel}",
     )
 
@@ -142,7 +142,7 @@ def main() -> None:
         results,
         "T06",
         "Valid arrival dates and non-negative lead time",
-        bad_dates == 0 and neg_lead == 0,
+        "PASS" if (bad_dates == 0 and neg_lead == 0) else "FAIL",
         f"Invalid dates: {bad_dates}, Negative lead_time: {neg_lead}",
     )
 
@@ -158,10 +158,14 @@ def main() -> None:
         results,
         "T07",
         "Guest, night, and country data consistency",
-        guest_mismatch == 0
-        and invalid_guests == 0
-        and zero_night_mismatch == 0
-        and missing_country == 0,
+        "PASS"
+        if (
+            guest_mismatch == 0
+            and invalid_guests == 0
+            and zero_night_mismatch == 0
+            and missing_country == 0
+        )
+        else "FAIL",
         f"Guest mismatches: {guest_mismatch}, Zero-guest rows: {invalid_guests}, "
         f"Zero-night flag mismatches: {zero_night_mismatch}, Missing country: {missing_country}",
     )
@@ -180,7 +184,7 @@ def main() -> None:
         results,
         "T08",
         "Non-negative ADR and Revenue at Risk calculation",
-        neg_adr == 0 and revenue_at_risk > 0,
+        "PASS" if (neg_adr == 0 and revenue_at_risk > 0) else "FAIL",
         f"Negative ADR rows: {neg_adr}, Revenue at Risk (ADR x Nights): {revenue_at_risk:,.2f}",
     )
 
@@ -191,33 +195,52 @@ def main() -> None:
         results,
         "T09",
         "Dimension attributes non-null integrity",
-        len(null_dims) == 0,
+        "PASS" if len(null_dims) == 0 else "FAIL",
         "All dimension columns populated" if not null_dims else f"Null counts: {null_dims}",
     )
 
-    # T10: Optional Python vs Oracle monthly reconciliation
+    # T10: Python vs Oracle monthly reconciliation
     if ORACLE_RECON_PATH.exists():
         ora_df = pd.read_csv(ORACLE_RECON_PATH)
+        ora_df.columns = [c.strip().lower() for c in ora_df.columns]
+        ora_df = ora_df.rename(columns={"year_month": "arrival_year_month"})
+
         py_mon = (
             df.groupby("arrival_year_month", as_index=False)
-            .agg(py_bookings=("booking_id", "count"))
+            .agg(
+                py_bookings=("booking_id", "count"),
+                py_cancelled=("is_canceled", "sum"),
+            )
         )
-        merged = py_mon.merge(ora_df, on="arrival_year_month", how="outer")
-        recon_ok = merged["py_bookings"].notna().all()
+        py_mon["py_cancel_rate"] = (py_mon["py_cancelled"] / py_mon["py_bookings"]) * 100
+
+        merged = py_mon.merge(ora_df, on="arrival_year_month", how="outer", indicator=True)
+        missing_months = int((merged["_merge"] != "both").sum())
+
+        ora_bookings = pd.to_numeric(merged["total_bookings"], errors="coerce")
+        ora_cancelled = pd.to_numeric(merged["cancelled_bookings"], errors="coerce")
+        ora_rate = (ora_cancelled / ora_bookings) * 100
+
+        bookings_ok = bool((merged["py_bookings"] == ora_bookings).all())
+        cancelled_ok = bool((merged["py_cancelled"] == ora_cancelled).all())
+        rate_ok = bool(((merged["py_cancel_rate"] - ora_rate).abs() <= 0.01).all())
+
+        recon_ok = missing_months == 0 and bookings_ok and cancelled_ok and rate_ok
         add_result(
             results,
             "T10",
             "Python vs Oracle monthly reconciliation",
-            bool(recon_ok),
-            f"Reconciled {len(merged)} year-month buckets",
+            "PASS" if recon_ok else "FAIL",
+            f"Months: {len(merged)}, Missing matches: {missing_months}, "
+            f"Bookings match: {bookings_ok}, Cancelled match: {cancelled_ok}, Rate match: {rate_ok}",
         )
     else:
         add_result(
             results,
             "T10",
-            "Python vs Oracle monthly reconciliation (optional)",
-            True,
-            "Skipped (Oracle export CSV not generated locally)",
+            "Python vs Oracle monthly reconciliation",
+            "SKIPPED",
+            f"Skipped — {ORACLE_RECON_PATH} not generated yet (pending live Oracle execution)",
         )
 
     OUT_CSV.parent.mkdir(parents=True, exist_ok=True)

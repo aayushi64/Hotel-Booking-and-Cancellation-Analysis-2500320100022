@@ -8,4 +8,4 @@ T06,Valid arrival dates and non-negative lead time,PASS,"Invalid dates: 0, Negat
 T07,"Guest, night, and country data consistency",PASS,"Guest mismatches: 0, Zero-guest rows: 0, Zero-night flag mismatches: 0, Missing country: 0"
 T08,Non-negative ADR and Revenue at Risk calculation,PASS,"Negative ADR rows: 0, Revenue at Risk (ADR x Nights): 11,408,703.25"
 T09,Dimension attributes non-null integrity,PASS,All dimension columns populated
-T10,Python vs Oracle monthly reconciliation (optional),PASS,Skipped (Oracle export CSV not generated locally)
+T10,Python vs Oracle monthly reconciliation,SKIPPED,Skipped — outputs\oracle_monthly_cancellation.csv not generated yet (pending live Oracle execution)

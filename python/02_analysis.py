@@ -1,102 +1,139 @@
-"""
-02_analysis.py
-Computes the project KPIs in pandas (the "Python side" of the 3-way reconciliation),
-saves tables to outputs/ and charts to screenshots/, and writes a key-numbers draft
-to docs/insights_key_numbers.md. You write the actual insights/recommendations yourself.
-
-Run:  python python/02_analysis.py
-"""
 from pathlib import Path
-import pandas as pd
-import matplotlib
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import pandas as pd
 
-ROOT = Path(__file__).resolve().parent.parent
-df = pd.read_csv(ROOT / "data" / "processed" / "hotel_bookings_clean.csv")
-OUT, SHOTS = ROOT / "outputs", ROOT / "screenshots"
-OUT.mkdir(exist_ok=True)
-SHOTS.mkdir(exist_ok=True)
+# --- Paths & Setup ---
+DATA_PATH = Path("data/processed/hotel_bookings_clean.csv")
+CHART_DIR = Path("screenshots")
+CHART_DIR.mkdir(parents=True, exist_ok=True)
 
+plt.style.use("seaborn-v0_8-whitegrid")
 
-def rate_table(by):
-    g = df.groupby(by).agg(total_bookings=("booking_id", "count"),
-                           cancelled_bookings=("is_canceled", "sum")).reset_index()
-    g["cancellation_rate_pct"] = (g["cancelled_bookings"] / g["total_bookings"] * 100).round(2)
-    return g
+# --- Load Clean Data ---
+df = pd.read_csv(DATA_PATH)
 
+if "arrival_year_month" not in df.columns:
+    df["arrival_date"] = pd.to_datetime(df["arrival_date"], errors="coerce")
+    df["arrival_year_month"] = df["arrival_date"].dt.to_period("M").astype(str)
 
-overall = df["is_canceled"].mean() * 100
-monthly = rate_table("arrival_year_month").sort_values("arrival_year_month")
-channel = rate_table("market_segment").sort_values("cancellation_rate_pct", ascending=False)
-bucket_order = ["0-7 days", "8-30 days", "31-90 days", "91-180 days", "181-365 days", "365+ days"]
-lead = rate_table("lead_time_bucket").set_index("lead_time_bucket").loc[
-    [b for b in bucket_order if b in df["lead_time_bucket"].unique()]].reset_index()
-hotel = rate_table("hotel")
-deposit = rate_table("deposit_type").sort_values("cancellation_rate_pct", ascending=False)
+# --- Core KPIs Verification ---
+total_clean_bookings = len(df)
+overall_cancel_rate = float(df["is_canceled"].mean() * 100)
 
-countries = rate_table("country")
-countries = countries[countries["total_bookings"] >= 500].sort_values(
-    "cancellation_rate_pct", ascending=False)
+# Revenue at Risk: ADR * total_nights for canceled bookings,
+# excluding zero-night stays & flagged ADR outliers
+rev_mask = df["is_canceled"] == 1
+if "is_zero_night" in df.columns:
+    rev_mask = rev_mask & (df["is_zero_night"] == 0)
+else:
+    rev_mask = rev_mask & (df["total_nights"] > 0)
 
-# High-risk profile: combos with enough volume, ranked by cancellation rate
-profile = (df.groupby(["lead_time_bucket", "deposit_type", "market_segment"])
-           .agg(total_bookings=("booking_id", "count"), cancelled_bookings=("is_canceled", "sum"))
-           .reset_index())
-profile["cancellation_rate_pct"] = (profile["cancelled_bookings"] / profile["total_bookings"] * 100).round(2)
-profile = profile[profile["total_bookings"] >= 200].sort_values("cancellation_rate_pct", ascending=False)
+if "is_adr_outlier" in df.columns:
+    rev_mask = rev_mask & (df["is_adr_outlier"] == 0)
+else:
+    rev_mask = rev_mask & (df["adr"] > 0) & (df["adr"] <= 5000)
 
-# Revenue at risk (cancelled bookings, valid nights and normal ADR only)
-valid = df[(df["is_canceled"] == 1) & (df["is_zero_night"] == 0) & (df["is_adr_outlier"] == 0)]
-revenue_at_risk = float((valid["adr"] * valid["total_nights"]).sum())
+canceled_df = df.loc[rev_mask].copy()
+canceled_df["revenue_at_risk"] = canceled_df["adr"] * canceled_df["total_nights"]
+revenue_at_risk_total = float(canceled_df["revenue_at_risk"].sum())
 
-for name, t in {"python_monthly_cancellation": monthly, "python_channel_cancellation": channel,
-                "python_leadtime_cancellation": lead, "python_hotel_cancellation": hotel,
-                "python_deposit_cancellation": deposit, "python_country_cancellation": countries,
-                "python_high_risk_profiles": profile}.items():
-    t.to_csv(OUT / f"{name}.csv", index=False)
+print("=== CORE KPIs ===")
+print(f"Clean Bookings: {total_clean_bookings:,}")
+print(f"Cancellation Rate: {overall_cancel_rate:.2f}%")
+print(f"Revenue at Risk: {revenue_at_risk_total:,.2f}")
 
-# ---- charts ------------------------------------------------------------------
-plt.figure(figsize=(10, 4))
-plt.plot(monthly["arrival_year_month"], monthly["cancellation_rate_pct"], marker="o")
-plt.xticks(rotation=60, fontsize=8)
-plt.ylabel("Cancellation rate (%)")
-plt.title("Cancellation rate by arrival month")
+# --- Chart 1: Monthly Cancellation Trend ---
+sort_cols = [c for c in ["arrival_year", "arrival_month_num"] if c in df.columns]
+group_cols = ["arrival_year_month"] + [c for c in sort_cols if c not in ["arrival_year_month"]]
+
+monthly_stats = (
+    df.groupby(group_cols, as_index=False)
+    .agg(
+        total_bookings=("is_canceled", "count"),
+        canceled_bookings=("is_canceled", "sum"),
+        cancellation_rate=("is_canceled", lambda s: float(s.mean() * 100)),
+    )
+    .sort_values(sort_cols if sort_cols else ["arrival_year_month"])
+)
+
+fig, ax = plt.subplots(figsize=(11, 5))
+ax.plot(
+    monthly_stats["arrival_year_month"],
+    monthly_stats["cancellation_rate"],
+    marker="o",
+    linewidth=2,
+)
+ax.set_title("Monthly Hotel Booking Cancellation Rate (%)")
+ax.set_xlabel("Arrival Month")
+ax.set_ylabel("Cancellation Rate (%)")
+plt.xticks(rotation=45, ha="right")
 plt.tight_layout()
-plt.savefig(SHOTS / "python_monthly_cancellation.png", dpi=150)
-plt.close()
+fig.savefig(CHART_DIR / "python_monthly_cancellation.png", dpi=300)
+plt.close(fig)
 
-plt.figure(figsize=(8, 4))
-plt.bar(lead["lead_time_bucket"], lead["cancellation_rate_pct"])
-plt.ylabel("Cancellation rate (%)")
-plt.title("Cancellation rate by booking lead time")
-plt.xticks(rotation=20)
+# --- Chart 2: Lead-Time Cancellation Analysis ---
+if "lead_time_bucket" not in df.columns:
+    df["lead_time_bucket"] = pd.cut(
+        df["lead_time"],
+        bins=[-1, 7, 30, 90, 180, 365, 10000],
+        labels=["0-7d", "8-30d", "31-90d", "91-180d", "181-365d", "365d+"],
+    )
+
+lead_stats = (
+    df.groupby("lead_time_bucket", observed=False, as_index=False)["is_canceled"]
+    .mean()
+    .assign(cancellation_rate=lambda d: d["is_canceled"] * 100)
+)
+
+fig, ax = plt.subplots(figsize=(9, 5))
+ax.bar(
+    lead_stats["lead_time_bucket"].astype(str),
+    lead_stats["cancellation_rate"],
+)
+ax.set_title("Cancellation Rate by Lead Time Bucket")
+ax.set_xlabel("Lead Time Bucket")
+ax.set_ylabel("Cancellation Rate (%)")
+plt.xticks(rotation=25, ha="right")
 plt.tight_layout()
-plt.savefig(SHOTS / "python_leadtime_cancellation.png", dpi=150)
-plt.close()
+fig.savefig(CHART_DIR / "python_leadtime_cancellation.png", dpi=300)
+plt.close(fig)
 
-# ---- key numbers file (facts only; you write the story) -----------------------
-top = profile.iloc[0] if len(profile) else None
-md = [
-    "# Key numbers (auto-generated)",
-    "",
-    "Use these as the evidence for `docs/insights_summary.md`. Re-check each one in Power BI.",
-    "",
-    f"- Total bookings (clean): **{len(df):,}**",
-    f"- Overall cancellation rate: **{overall:.2f}%**",
-    f"- Highest-rate month: **{monthly.loc[monthly.cancellation_rate_pct.idxmax(), 'arrival_year_month']}** "
-    f"({monthly.cancellation_rate_pct.max():.2f}%); lowest: "
-    f"**{monthly.loc[monthly.cancellation_rate_pct.idxmin(), 'arrival_year_month']}** "
-    f"({monthly.cancellation_rate_pct.min():.2f}%)",
-    f"- Highest-rate market segment: **{channel.iloc[0]['market_segment']}** ({channel.iloc[0]['cancellation_rate_pct']:.2f}%)",
-    f"- Highest-rate lead-time bucket: **{lead.loc[lead.cancellation_rate_pct.idxmax(), 'lead_time_bucket']}** "
-    f"({lead.cancellation_rate_pct.max():.2f}%)",
-    f"- Highest-rate deposit type: **{deposit.iloc[0]['deposit_type']}** ({deposit.iloc[0]['cancellation_rate_pct']:.2f}%)",
-    f"- Estimated revenue at risk from cancellations: **{revenue_at_risk:,.0f}** (sum of ADR x nights)",
-]
-if top is not None:
-    md.append(f"- Highest-risk profile (>=200 bookings): **{top['lead_time_bucket']} / {top['deposit_type']} / "
-              f"{top['market_segment']}** -> {top['cancellation_rate_pct']:.2f}% of {int(top['total_bookings']):,} bookings")
-(ROOT / "docs" / "insights_key_numbers.md").write_text("\n".join(md), encoding="utf-8")
-print("\n".join(md))
-print("\nSaved tables to outputs/ and charts to screenshots/")
+# --- Chart 3: Market-Segment Cancellation Chart ---
+segment_stats = (
+    df.groupby("market_segment", as_index=False)
+    .agg(
+        bookings=("is_canceled", "count"),
+        cancellation_rate=("is_canceled", lambda s: float(s.mean() * 100)),
+    )
+    .sort_values("cancellation_rate", ascending=True)
+)
+
+fig, ax = plt.subplots(figsize=(9, 5))
+ax.barh(segment_stats["market_segment"], segment_stats["cancellation_rate"])
+ax.set_title("Cancellation Rate by Market Segment (%)")
+ax.set_xlabel("Cancellation Rate (%)")
+ax.set_ylabel("Market Segment")
+plt.tight_layout()
+fig.savefig(CHART_DIR / "python_market_segment_cancellation.png", dpi=300)
+plt.close(fig)
+
+# --- Chart 4: Deposit-Type Cancellation Chart ---
+deposit_stats = (
+    df.groupby("deposit_type", as_index=False)
+    .agg(
+        bookings=("is_canceled", "count"),
+        cancellation_rate=("is_canceled", lambda s: float(s.mean() * 100)),
+    )
+    .sort_values("cancellation_rate", ascending=False)
+)
+
+fig, ax = plt.subplots(figsize=(8, 5))
+ax.bar(deposit_stats["deposit_type"], deposit_stats["cancellation_rate"])
+ax.set_title("Cancellation Rate by Deposit Type (%)")
+ax.set_xlabel("Deposit Type")
+ax.set_ylabel("Cancellation Rate (%)")
+plt.tight_layout()
+fig.savefig(CHART_DIR / "python_deposit_type_cancellation.png", dpi=300)
+plt.close(fig)
+
+print("All 4 charts saved to:", CHART_DIR.resolve())
