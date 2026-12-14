@@ -187,15 +187,14 @@ A detailed record of these operations is available in:
 ---
 
 ## 8. Key Performance Indicators (KPIs)
-
 The following KPIs were generated from the cleaned dataset:
 
 | KPI | Result |
 | :--- | :--- |
-| Total Clean Bookings | **87,203** |
-| Overall Cancellation Rate | **27.53%** |
+| Total Clean Bookings | **87,229** |
+| Overall Cancellation Rate | **27.52%** |
 | Headline Driver (Non Refund) Rate | **94.70% (n = 1,038)** |
-| Estimated Revenue at Risk | **11,408,703.25** |
+| Estimated Revenue at Risk | **11,408,804.95** |
 
 ### Revenue at Risk Calculation
 
