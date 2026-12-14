@@ -9,7 +9,7 @@ An end-to-end Data Analytics and Business Intelligence project using **Python**,
 ## Live Links
 
 - **GitHub Repository:** https://github.com/AayushiSharma12/hotel-booking-cancellation-analysis
-- **Live Streamlit App:** https://hotel-booking-and-cancellation-analysis-123.streamlit.app/
+- **Live Streamlit App:** https://hotel-booking-and-cancellation-analysis-engine.streamlit.app/
 
 ---
 
