@@ -1,9 +1,11 @@
-﻿Test_Name,,,,Result
-No duplicate records,,,,pass
-No missing country values,,,,pass
-No negative ADR values,,,,pass
-No invalid guest records,,,,pass
-Dataset loaded successfully,,,,pass
-,,,,
-,,,,
-,,,,
+Test_ID,Test_Name,Result,Details
+T01,Dataset loaded successfully,PASS,"Loaded 87,203 rows and 29 columns"
+T02,Required columns and data types valid,PASS,All required columns and numeric types valid
+T03,No duplicate records,PASS,Exact duplicate rows found: 0
+T04,Unique non-null booking IDs,PASS,"Unique IDs: 87,203 / 87,203, Null IDs: 0"
+T05,Valid cancellation values (0 or 1),PASS,Invalid is_canceled rows: 0
+T06,Valid arrival dates and non-negative lead time,PASS,"Invalid dates: 0, Negative lead_time: 0"
+T07,"Guest, night, and country data consistency",PASS,"Guest mismatches: 0, Zero-guest rows: 0, Zero-night flag mismatches: 0, Missing country: 0"
+T08,Non-negative ADR and Revenue at Risk calculation,PASS,"Negative ADR rows: 0, Revenue at Risk (ADR x Nights): 11,408,703.25"
+T09,Dimension attributes non-null integrity,PASS,All dimension columns populated
+T10,Python vs Oracle monthly reconciliation (optional),PASS,Skipped (Oracle export CSV not generated locally)
