@@ -259,10 +259,10 @@ with ins_left:
     st.success(
         f"""
         **📌 Live Executive Insights (Current Selection)**
-        - **Filtered Cancellation Rate:** {cancel_rate:.2f}% ({cancelled_bookings:,} bookings)
-        - **Peak Cancellation Month:** {peak_month} ({peak_month_rate:.2f}%)
-        - **Highest Risk Deposit:** {top_risk_dep} ({top_risk_dep_rate:.2f}% cancel rate)
-        - **Revenue at Risk (ADR × Nights):** {revenue_risk:,.0f}
+- **Filtered Cancellation Rate:** {cancel_rate:.2f}% ({cancelled_bookings:,} bookings)
+- **Peak Cancellation Month:** {peak_month} ({peak_month_rate:.2f}%)
+- **Highest Risk Deposit:** {top_risk_dep} ({top_risk_dep_rate:.2f}% cancel rate)
+- **Revenue at Risk (ADR × Nights):** {revenue_risk:,.0f}
         """
     )
 
@@ -270,20 +270,20 @@ with ins_right:
     st.warning(
         f"""
         **⚠️ Top High-Risk Profile (Min 30 Bookings)**
-        - **Lead Time:** {top_combo['lead_time_bucket']}
-        - **Deposit Type:** {top_combo['deposit_type']}
-        - **Market Segment:** {top_combo['market_segment']}
-        - **Cancellation Rate:** {top_combo['cancel_rate']:.2f}% ({int(top_combo['bookings']):,} bookings)
+- **Lead Time:** {top_combo['lead_time_bucket']}
+- **Deposit Type:** {top_combo['deposit_type']}
+- **Market Segment:** {top_combo['market_segment']}
+- **Cancellation Rate:** {top_combo['cancel_rate']:.2f}% ({int(top_combo['bookings']):,} bookings)
         """
     )
 
 with st.expander("🎓 Key Takeaways & Actionable Recommendations (Viva / Presentation Notes)"):
     st.markdown(
         """
-        - **Advance Bookings & Risk:** Longer lead times (`181–365 days` aur `365+ days`) mein cancellation exposure zyada hota hai because guest plans change over time.
-        - **Meaningful High-Volume Segments:** Low-count niche categories ke bajay high-volume segments (jaise `Online TA` aur `Groups`) par business risk evaluation zyada practical hota hai.
-        - **Revenue at Risk Formula:** `Revenue at Risk = sum(adr * total_nights)` for canceled bookings after excluding zero-night stays and ADR outliers.
-        - **Data Cleaning Impact:** Sidebar ke *Exclude Zero-Night Stays* aur *Exclude ADR Outliers* toggles se data cleaning ka impact live compare kiya ja sakta hai.
+- **Advance Bookings & Risk:** Longer lead times (`181–365 days` aur `365+ days`) mein cancellation exposure zyada hota hai because guest plans change over time.
+- **Meaningful High-Volume Segments:** Low-count niche categories ke bajay high-volume segments (jaise `Online TA` aur `Groups`) par business risk evaluation zyada practical hota hai.
+- **Revenue at Risk Formula:** `Revenue at Risk = sum(adr * total_nights)` for canceled bookings after excluding zero-night stays and ADR outliers.
+- **Data Cleaning Impact:** Sidebar ke *Exclude Zero-Night Stays* aur *Exclude ADR Outliers* toggles se data cleaning ka impact live compare kiya ja sakta hai.
         """
     )
 
@@ -521,12 +521,12 @@ with tab_segments:
         fig_channel = px.bar(
             channel_summary,
             x="distribution_channel",
-            y="cancel_rate",
+            y="bookings",
             color="distribution_channel",
-            title="Cancellation Rate (%) by Channel",
+            title="Bookings by Distribution Channel",
             labels={
                 "distribution_channel": "Distribution Channel",
-                "cancel_rate": "Cancellation Rate (%)",
+                "bookings": "Bookings",
             },
         )
         st.plotly_chart(style_fig(fig_channel, height=390), use_container_width=True)
@@ -802,13 +802,15 @@ with tab_risk:
     if "is_adr_outlier" in df_filtered.columns:
         risk_mask_base = risk_mask_base & (df_filtered["is_adr_outlier"] == 0)
 
+    df_filtered["rev_risk_row"] = df_filtered["booking_revenue"].where(risk_mask_base, 0.0)
+
     combo_df = (
         df_filtered.groupby(["lead_time_bucket", "deposit_type", "market_segment"], as_index=False)
         .agg(
             bookings=("booking_id", "count"),
             cancellations=("is_canceled", "sum"),
             cancel_rate=("is_canceled", lambda s: s.mean() * 100),
-            revenue_at_risk=("booking_revenue", lambda s: s[risk_mask_base.loc[s.index]].sum()),
+            revenue_at_risk=("rev_risk_row", "sum"),
         )
     )
     combo_df = combo_df[combo_df["bookings"] >= min_combo_bookings].sort_values(
@@ -863,7 +865,11 @@ if search_booking_id.strip():
         .str.contains(search_booking_id.strip(), case=False, na=False)
     ]
 
-all_cols = [c for c in explorer_df.columns if c not in ["arrival_date_dt", "booking_revenue"]]
+all_cols = [
+    c
+    for c in explorer_df.columns
+    if c not in ["arrival_date_dt", "booking_revenue", "rev_risk_row"]
+]
 default_cols = [
     c
     for c in [
@@ -905,17 +911,3 @@ with col_sel_2:
 
 view_df = explorer_df[selected_cols if selected_cols else default_cols].head(row_limit)
 st.dataframe(view_df, use_container_width=True)
-
-csv_bytes = view_df.to_csv(index=False).encode("utf-8")
-st.download_button(
-    label="⬇️ Download Filtered Preview (CSV)",
-    data=csv_bytes,
-    file_name="filtered_hotel_bookings.csv",
-    mime="text/csv",
-)
-
-# ======================================
-# FOOTER
-# ======================================
-st.markdown("---")
-st.caption("Source: Hotel Booking Demand Dataset (Kaggle) | Built with Streamlit & Plotly")
