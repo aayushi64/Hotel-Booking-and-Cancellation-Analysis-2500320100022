@@ -1,0 +1,8 @@
+market_segment,total_bookings,cancelled_bookings,cancellation_rate
+Corporate,4200,509,12.12
+Complementary,692,85,12.28
+Direct,11780,1737,14.75
+Offline TA/TO,13855,2057,14.85
+Aviation,226,45,19.91
+Groups,4921,1332,27.07
+Online TA,51553,18242,35.38

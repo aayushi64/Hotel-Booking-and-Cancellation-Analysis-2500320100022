@@ -183,7 +183,7 @@ if exclude_adr_outlier and "is_adr_outlier" in df_filtered.columns:
 
 if df_filtered.empty:
     st.warning(
-        "Selected filters ke liye koi record nahi mila. Kripya sidebar mein kam se kam ek option select karein."
+        "No records were found for the selected filters. Please select at least one option in the sidebar."
     )
     st.stop()
 
@@ -784,7 +784,7 @@ with tab_risk:
             f"**Historical Sample:** `{len(sim_subset):,}` bookings | **Avg ADR:** `{est_adr:.2f}`"
         )
     else:
-        st.info("Is exact combination ke liye dataset mein koi historical booking nahi mili.")
+        st.info("No historical bookings were found in the dataset for this exact combination.")
 
     st.markdown("---")
     st.subheader("🔥 High-Risk Segment Combinations (Filtered Data)")

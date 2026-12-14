@@ -1,10 +1,15 @@
 # Hotel Booking and Cancellation Analysis
 
-An end-to-end Data Analytics and Business Intelligence project using **Python**, **Oracle SQL**, **Power BI**, and **Streamlit** to analyze hotel booking cancellations, identify high-risk booking patterns, and quantify potential revenue exposure.
+An end-to-end Data Analytics and Business Intelligence project using **Python**, **Power BI**, and **Streamlit** to analyze hotel booking cancellations, identify high-risk booking patterns, and quantify potential revenue exposure.
 
 - **Author:** Aayushi Sharma
 - **Program:** B.Tech in Computer Science and Engineering
 - **Institution:** ABES Engineering College, Ghaziabad, Uttar Pradesh
+
+## Live Links
+
+- **GitHub Repository:** https://github.com/AayushiSharma12/hotel-booking-cancellation-analysis
+- **Live Streamlit App:** https://hotel-booking-and-cancellation-analysis-123.streamlit.app/
 
 ---
 
@@ -12,9 +17,9 @@ An end-to-end Data Analytics and Business Intelligence project using **Python**,
 
 Hotel booking cancellations create significant operational challenges for hospitality businesses by reducing occupancy rates, disrupting resource planning, and increasing potential revenue exposure.
 
-This project uses the **Hotel Booking Demand dataset** to investigate booking patterns, customer behavior, lead times, market segments, deposit policies, and cancellation trends.
+This project uses the **Hotel Booking Demand dataset** to investigate booking patterns, lead times, market segments, deposit policies, and cancellation trends.
 
-Through data cleaning, exploratory data analysis, SQL-based data management, and interactive dashboards, the project transforms raw booking data into meaningful business insights that can support better reservation management and decision-making.
+Through data cleaning, exploratory data analysis, and interactive dashboards, the project transforms raw booking data into meaningful business insights that can support better reservation management and decision-making.
 
 ---
 
@@ -27,7 +32,7 @@ This project addresses the following business questions:
 - What proportion of hotel bookings are canceled?
 - Which booking characteristics are associated with higher cancellation rates?
 - How do lead time, deposit type, and market segment influence cancellation patterns?
-- Which customer and booking segments represent the highest cancellation exposure?
+- Which booking segments represent the highest cancellation exposure?
 - What is the estimated revenue associated with canceled bookings?
 
 ---
@@ -35,7 +40,7 @@ This project addresses the following business questions:
 ## 3. Project Objectives
 
 1. Calculate and analyze overall hotel booking cancellation rates.
-2. Identify booking characteristics and customer segments associated with cancellations.
+2. Identify booking characteristics and segments associated with cancellations.
 3. Evaluate seasonal and monthly cancellation patterns.
 4. Estimate potential revenue exposure from canceled bookings.
 5. Develop interactive dashboards for data exploration and business decision-making.
@@ -50,7 +55,6 @@ This project addresses the following business questions:
 | **Python 3.13** | Data cleaning, transformation, and analysis |
 | **Pandas** | Data manipulation and analysis |
 | **Matplotlib & Plotly** | Data visualization |
-| **Oracle SQL** | Database design, transformations, and KPI queries |
 | **Power BI Desktop** | Interactive business intelligence dashboard |
 | **Streamlit** | Interactive Python-based analytics application |
 | **Jupyter Notebook** | Exploratory data analysis |
@@ -74,26 +78,22 @@ The project follows a multi-stage analytical workflow, beginning with raw data p
               +----------+----------+
               |                     |
               v                     v
-          Oracle SQL            Streamlit
-              |
-              v
-           Power BI
-              |
-              v
-       Business Insights
+           Power BI             Streamlit
+              |                     |
+              +----------+----------+
+                         |
+                         v
+                  Business Insights
 ```
-
-**Note:** This diagram represents the project's analytical workflow and does not imply that all dashboard components are directly integrated with Oracle.
 
 ### Analytical Workflow
 
 1. Dataset acquisition and inspection.
 2. Data cleaning and preprocessing using Python.
 3. Exploratory data analysis and KPI generation.
-4. SQL schema design and analytical query preparation.
-5. Interactive dashboard development.
-6. Automated testing and output validation.
-7. Documentation and project reporting.
+4. Interactive dashboard development.
+5. Automated testing and output validation.
+6. Documentation and project reporting.
 
 ---
 
@@ -108,6 +108,8 @@ hotel-booking-cancellation-analysis/
 ├── data/
 │   ├── raw/
 │   └── processed/
+│       ├── hotel_bookings_clean.csv
+│       └── removed_rows.csv
 │
 ├── docs/
 │   ├── SRS.md
@@ -116,11 +118,10 @@ hotel-booking-cancellation-analysis/
 │   ├── data_dictionary.md
 │   ├── Data_Dictionary.xlsx
 │   ├── data_quality_report.md
-│   ├── schema.md
+│   ├── insights_key_numbers.md
 │   ├── insights_summary.md
 │   ├── project_explanation_and_summary.md
 │   ├── 03_Final_Project_Report.md
-│   ├── demo_video_script.md
 │   └── final_submission_checklist.md
 │
 ├── notebooks/
@@ -128,9 +129,14 @@ hotel-booking-cancellation-analysis/
 │
 ├── outputs/
 │   ├── data_quality_log.csv
-│   ├── insights_key_numbers.md
-│   ├── test_results.csv
-│   └── analysis_outputs/
+│   ├── python_monthly_cancellation.csv
+│   ├── python_leadtime_cancellation.csv
+│   ├── python_market_segment_cancellation.csv
+│   ├── python_channel_cancellation.csv
+│   ├── python_country_cancellation.csv
+│   ├── python_deposit_cancellation.csv
+│   ├── python_high_risk_profiles.csv
+│   └── test_results.csv
 │
 ├── powerbi/
 │   ├── Hotel_Booking_Cancellation_Analysis.pbix
@@ -138,33 +144,21 @@ hotel-booking-cancellation-analysis/
 │
 ├── python/
 │   ├── 01_clean_data.py
-│   ├── 02_analysis.py
-│   ├── 03_reconcile.py
-│   └── oracle_connection.py
+│   └── 02_analysis.py
 │
 ├── screenshots/
 │   ├── er_diagram.png
-│   ├── streamlit_dashboard.png
 │   ├── test_results.png
 │   ├── python_monthly_cancellation.png
 │   ├── python_leadtime_cancellation.png
-│   └── additional_dashboard_captures/
-│
-├── sql/
-│   ├── 01_ddl.sql
-│   ├── 02_load_staging.md
-│   ├── 03_transform.sql
-│   ├── 04_kpi_queries.sql
-│   ├── 05_views.sql
-│   ├── 06_reconciliation.sql
-│   └── stg_load.ctl
+│   ├── python_market_segment_cancellation.png
+│   └── python_deposit_type_cancellation.png
 │
 ├── tests/
 │   └── test_pipeline.py
 │
 ├── README.md
-├── requirements.txt
-└── STEP_BY_STEP_GUIDE.md
+└── requirements.txt
 ```
 
 ---
@@ -175,14 +169,16 @@ The raw dataset was processed using Python to improve data consistency and analy
 
 The following data-quality operations were implemented:
 
-- Missing country values replaced with `Unknown`.
-- Missing children values handled by replacing them with `0`.
-- `Agent` and `Company` columns removed from the analytical dataset.
-- Duplicate records removed.
-- Invalid bookings with zero guests excluded.
-- Records containing negative ADR values removed.
-- ADR outliers flagged for analytical review.
-- Zero-night bookings flagged separately.
+- Exact duplicate rows were checked before dropping the Agent and Company columns.
+- Dropped records were saved to `data/processed/removed_rows.csv`.
+- Individual missing and invalid value counts were logged without double-counting across columns.
+- Missing country values were replaced with `Unknown`.
+- Missing children values were handled by replacing them with `0`.
+- Agent and Company columns were removed from the analytical dataset.
+- Invalid bookings with zero guests were excluded.
+- Records containing negative ADR values were removed.
+- ADR outliers and zero-night bookings were flagged for analytical review.
+- The `Undefined` market segment (2 bookings) was excluded from market segment comparisons.
 
 A detailed record of these operations is available in:
 
@@ -195,62 +191,63 @@ A detailed record of these operations is available in:
 The following KPIs were generated from the cleaned dataset:
 
 | KPI | Result |
-| :--- | ---: |
-| Total Clean Bookings | 87,203 |
-| Overall Cancellation Rate | 27.53% |
-| Highest-Risk Lead Time Bucket | 365+ Days |
-| Cancellation Rate (365+ Days) | 40.78% |
-| Online TA Cancellation Rate | ~35.39% |
-| Estimated Revenue at Risk | 11,408,703.25 |
+| :--- | :--- |
+| Total Clean Bookings | **87,203** |
+| Overall Cancellation Rate | **27.53%** |
+| Headline Driver (Non Refund) Rate | **94.70% (n = 1,038)** |
+| Estimated Revenue at Risk | **11,408,703.25** |
 
 ### Revenue at Risk Calculation
 
 The estimated revenue exposure was calculated using:
 
-$$
+\[
 \text{Revenue at Risk} = \text{ADR} \times \text{Total Nights}
-$$
+\]
 
 The calculation considers canceled bookings in the cleaned dataset, excluding zero-night stays and flagged ADR outliers.
 
-This represents estimated revenue exposure rather than confirmed financial loss.
+**Important:** This represents estimated revenue exposure rather than confirmed financial loss.
 
 ---
 
 ## 9. Key Analytical Findings
 
-### 9.1 Seasonal Cancellation Patterns
+### 9.1 Deposit Type Analysis (Headline Driver)
 
-- August 2017 recorded the highest monthly cancellation rate at **36.72%**.
-- November 2015 recorded the lowest monthly cancellation rate at **14.59%**.
-- Cancellation behavior varied across the observed booking period.
+Deposit type is the headline cancellation driver, with **Non Refund bookings recording a 94.70% cancellation rate (n = 1,038)**.
 
-### 9.2 Lead Time Analysis
+This warrants close review of non-refundable booking policies and segment-specific cancellation behavior.
 
-- Bookings made more than 365 days in advance exhibited the highest cancellation rate at **40.78%**.
-- Longer lead times represent an important factor for identifying booking profiles with higher cancellation exposure.
+### 9.2 Seasonal Cancellation Patterns
 
-### 9.3 Market Segment Analysis
+- **Highest cancellation rate:** August 2017 — 36.72%.
+- **Lowest cancellation rate:** November 2015 — 14.59%.
+
+Cancellation behavior varied across the observed booking period.
+
+### 9.3 Lead Time Analysis
+
+The 365+ days bucket has only 564 bookings and is nearly tied with the 181–365 days bucket in cancellation rate.
+
+Lead time remains a useful indicator when paired with deposit type and booking channel.
+
+### 9.4 Market Segment Analysis
 
 - Online Travel Agents (Online TA) recorded an approximate cancellation rate of **35.39%**.
-- Groups also represent an important high-volume segment for cancellation monitoring.
-- Very small categories, such as Undefined, were excluded from primary business conclusions because of insufficient booking volume.
-
-### 9.4 Deposit Type Analysis
-
-Non Refund bookings demonstrated high cancellation exposure within the identified risk profiles. This warrants further investigation into booking policies and deposit-related customer behavior.
+- Very small categories, such as Undefined (2 bookings), are excluded from market segment comparisons.
 
 ### 9.5 Highest-Risk Booking Profile
 
-The analysis identified the following combination as a particularly high-risk booking profile:
+The analysis identified the following combination as a high-risk booking profile:
 
 | Attribute | Value |
 | :--- | :--- |
 | Lead Time | 181–365 Days |
 | Deposit Type | Non Refund |
 | Market Segment | Groups |
-| Cancellation Rate | 98.43% |
-| Number of Bookings | 255 |
+| Cancellation Rate | **98.43%** |
+| Number of Bookings | **255** |
 
 This finding represents an observed association within the dataset, not proof of causation.
 
@@ -266,85 +263,63 @@ This metric represents estimated revenue exposure based on ADR and total nights,
 
 ## 10. Dashboards and Visualizations
 
-The project includes multiple analytical interfaces and visual outputs.
-
 ### Power BI Dashboard
 
-- Interactive business intelligence reporting.
-- KPI monitoring and cancellation analysis.
-- Visual exploration of booking patterns.
+The `.pbix` report loads the cleaned dataset directly into a single flat table structure without separate DAX measures for Cancellation Rate % or Revenue at Risk.
+
+It supports interactive visual exploration of booking and cancellation patterns.
 
 ### Streamlit Dashboard
 
-- Interactive data exploration.
+The Streamlit application provides:
+
+- Interactive data exploration and filtering in Python.
 - Cancellation and booking analysis.
 - Business-oriented KPI presentation.
 
 ### Python Visualizations
 
-- Monthly cancellation trends.
-- Lead-time-based cancellation analysis.
-- Supporting analytical charts.
+The project includes the following analytical visualizations:
 
-### Supporting Screenshots
-
-Dashboard captures, testing evidence, and analytical visualizations are maintained in the `screenshots/` directory.
-
----
-
-## 11. Database Design and Oracle SQL
-
-The project includes Oracle SQL scripts for database preparation and analytical processing.
-
-The SQL implementation covers:
-
-- Table and schema creation.
-- Staging data preparation.
-- Data transformation.
-- KPI calculation queries.
-- Analytical views.
-- Python-to-SQL reconciliation design.
-
-**Implementation Status:** SQL scripts have been authored and prepared. Live execution and reconciliation against a local Oracle Database are pending.
-
-**Schema Documentation:** `docs/schema.md`
+- Monthly cancellation trends — `screenshots/python_monthly_cancellation.png`
+- Lead-time-based cancellation analysis — `screenshots/python_leadtime_cancellation.png`
+- Market-segment cancellation analysis — `screenshots/python_market_segment_cancellation.png`
+- Deposit-type cancellation analysis — `screenshots/python_deposit_type_cancellation.png`
 
 ---
 
-## 12. Testing and Validation
+## 11. Testing and Validation
 
-An automated test suite was developed to validate the analytical pipeline.
+An automated test suite validates the analytical pipeline.
 
-**Test File:** `tests/test_pipeline.py`
+- **Test File:** `tests/test_pipeline.py`
+- **Test Results:** `outputs/test_results.csv`
+- **Dataset:** 87,203 clean rows and 29 columns.
 
-**Test Results:** `outputs/test_results.csv`
+### Test Summary
 
-The validation process includes:
+| Test Status | Result |
+| :--- | :--- |
+| Passed | **9 (T01–T09)** |
+| Skipped | **1 (T10)** |
+| Total Tests | **10** |
 
-- Python data-cleaning execution.
-- Analytical output generation.
-- Data-quality report generation.
-- Streamlit application execution.
-- Automated test execution (T01–T10).
-- Generation of supporting output files.
-
-The current validation results are documented in the `outputs/` directory.
+The exact test statuses are recorded in `outputs/test_results.csv`.
 
 ---
 
-## 13. How to Run the Project
+## 12. How to Run the Project
 
 ### Prerequisites
 
 - Python 3.13
 - Git
 - Power BI Desktop (for the Power BI dashboard)
-- Oracle Database (for live SQL execution)
 
 ### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/hotel-booking-cancellation-analysis.git
+git clone https://github.com/AayushiSharma12/hotel-booking-cancellation-analysis.git
 
 cd hotel-booking-cancellation-analysis
 ```
@@ -395,39 +370,35 @@ Open the following file using Power BI Desktop:
 powerbi/Hotel_Booking_Cancellation_Analysis.pbix
 ```
 
-**Note:** Oracle SQL execution requires a configured local Oracle Database and appropriate connection settings.
-
 ---
 
-## 14. Project Limitations
+## 13. Project Limitations
 
 - The dataset covers only two hotels located in Portugal.
 - The observation period extends from July 2015 to August 2017.
 - The analysis identifies statistical associations and does not establish causal relationships.
-- Cancellation dates are not available in the original dataset.
+- While `reservation_status_date` is present in the data, this analysis evaluates cancellations by arrival month (`arrival_year_month`).
 - Estimated revenue exposure should not be interpreted as actual realized financial loss.
-- Live Oracle database execution and reconciliation have not yet been completed.
 
 ---
 
-## 15. Future Enhancements
+## 14. Future Enhancements
 
 Potential extensions to the project include:
 
-1. **Machine Learning:** Develop a predictive model to estimate the probability of booking cancellation.
-2. **Revenue Forecasting:** Estimate future revenue exposure using historical booking patterns.
-3. **Advanced Customer Segmentation:** Identify customer groups based on booking and cancellation behavior.
-4. **Retention Strategies:** Explore targeted interventions for high-risk booking profiles.
-5. **Real-Time Analytics:** Integrate live booking data for continuous monitoring.
-6. **Database Integration:** Complete Oracle execution and automated reconciliation across analytical layers.
+- **Machine Learning:** Develop a predictive model to estimate the probability of booking cancellation.
+- **Revenue Forecasting:** Estimate future revenue exposure using historical booking patterns.
+- **Advanced Customer Segmentation:** Identify customer groups based on booking and cancellation behavior.
+- **Retention Strategies:** Explore targeted interventions for high-risk booking profiles.
+- **Real-Time Analytics:** Integrate live booking data for continuous monitoring.
 
 ---
 
-## 16. References and Dataset
+## 15. References and Dataset
 
 ### Research Paper
 
-Antonio, N., de Almeida, A., & Nunes, L. (2019). Hotel Booking Demand Datasets. *Data in Brief, 22*, 41–49.
+Antonio, N., de Almeida, A., & Nunes, L. (2019). *Hotel Booking Demand Datasets*. Data in Brief, 22, 41–49.
 
 ### Dataset
 
@@ -437,15 +408,15 @@ The dataset contains hotel booking information used for analyzing customer behav
 
 ---
 
-## 17. AI Assistance Disclosure
+## 16. AI Assistance Disclosure
 
-Microsoft Copilot was used to support project documentation, report structuring, dashboard planning, and code explanation.
+AI tools, including Claude, Gemini, and Microsoft Copilot, were used to assist with code review, refactoring, documentation drafting, and verification.
 
-The project implementation, analytical validation, dashboard development, testing, and interpretation were carried out by the project author, with AI assistance used as a supporting resource.
+The project implementation, analytical validation, dashboard development, testing, and interpretation were carried out by the project author.
 
 ---
 
-## 18. Project Completion Status
+## 17. Project Completion Status
 
 | Component | Status |
 | :--- | :--- |
@@ -464,8 +435,6 @@ The project implementation, analytical validation, dashboard development, testin
 | Final Project Report | Completed |
 | Insights Summary | Completed |
 | Technical Documentation | Completed |
-| Oracle SQL Scripts | Prepared |
-| Live Oracle Execution | Pending |
 | GitHub Repository | Ready |
 
 ---

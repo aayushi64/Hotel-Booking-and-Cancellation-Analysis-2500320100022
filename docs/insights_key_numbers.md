@@ -1,12 +1,22 @@
-# Key numbers (auto-generated)
+# Key Analytical Numbers & Tidied Insights
 
-Use these as the evidence for `docs/insights_summary.md`. Re-check each one in Power BI.
+## Core KPIs
+- **Clean Bookings:** 87,229
+- **Cancelled Bookings:** 24,009
+- **Overall Cancellation Rate:** 27.52%
+- **Revenue at Risk:** 11,409,804.95 (`ADR × total_nights` for canceled bookings, excluding zero-night stays and flagged ADR outliers)
 
-- Total bookings (clean): **87,203**
-- Overall cancellation rate: **27.53%**
-- Highest-rate month: **2017-08** (36.72%); lowest: **2015-11** (14.59%)
-- Highest-rate market segment: **Undefined** (100.00%)
-- Highest-rate lead-time bucket: **365+ days** (40.78%)
-- Highest-rate deposit type: **Non Refund** (94.70%)
-- Estimated revenue at risk from cancellations: **11,408,703** (sum of ADR x nights)
-- Highest-risk profile (>=200 bookings): **181-365 days / Non Refund / Groups** -> 98.43% of 255 bookings
+## Headline Insights
+- **Headline Driver — Deposit Type (`Non Refund`):** Deposit type is the headline cancellation driver, with `Non Refund` bookings recording a **94.70%** cancellation rate across **n = 1,038** bookings.
+- **Lead-Time Nuance (`365+ days` vs `181-365 days`):** The `365+ days` bucket contains only **564** bookings (**40.78%** cancellation rate) and is nearly tied with `181-365 days` (**39.69%** across **11,192** bookings).
+- **Market Segment Hygiene:** The `"Undefined"` segment (2 bookings) is excluded from market segment analysis so segment comparisons reflect substantive channels.
+- **Peak Monthly Cancellation Rate:** **2017-08** had the highest monthly cancellation rate at **36.74%**.
+
+## Exported CSV Tables (`outputs/`)
+- `outputs/python_monthly_cancellation.csv`
+- `outputs/python_leadtime_cancellation.csv`
+- `outputs/python_market_segment_cancellation.csv`
+- `outputs/python_channel_cancellation.csv`
+- `outputs/python_country_cancellation.csv`
+- `outputs/python_deposit_cancellation.csv`
+- `outputs/python_high_risk_profiles.csv`

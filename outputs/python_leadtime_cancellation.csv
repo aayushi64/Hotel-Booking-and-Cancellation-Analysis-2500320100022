@@ -1,7 +1,7 @@
-lead_time_bucket,total_bookings,cancelled_bookings,cancellation_rate_pct
-0-7 days,18192,1532,8.42
-8-30 days,16322,4144,25.39
-31-90 days,22713,7279,32.05
-91-180 days,18221,6378,35.0
-181-365 days,11191,4442,39.69
+lead_time_bucket,total_bookings,cancelled_bookings,cancellation_rate
+0-7 days,18203,1532,8.42
+8-30 days,16326,4145,25.39
+31-90 days,22720,7280,32.04
+91-180 days,18224,6380,35.01
+181-365 days,11192,4442,39.69
 365+ days,564,230,40.78
