@@ -71,6 +71,7 @@ def load_data(path: str) -> pd.DataFrame:
         data["arrival_date_dt"] = pd.to_datetime(
             data["arrival_date"], errors="coerce"
         )
+    data["booking_revenue"] = data["adr"] * data["total_nights"]
     return data
 
 
@@ -91,6 +92,15 @@ def style_fig(fig, height: int = 400):
     fig.update_xaxes(showgrid=True, gridcolor="#262d37", zeroline=False)
     fig.update_yaxes(showgrid=True, gridcolor="#262d37", zeroline=False)
     return fig
+
+
+def calc_revenue_at_risk(frame: pd.DataFrame) -> float:
+    mask = frame["is_canceled"] == 1
+    if "is_zero_night" in frame.columns:
+        mask = mask & (frame["is_zero_night"] == 0)
+    if "is_adr_outlier" in frame.columns:
+        mask = mask & (frame["is_adr_outlier"] == 0)
+    return float(frame.loc[mask, "booking_revenue"].sum())
 
 
 df = load_data(DATA_PATH)
@@ -177,7 +187,6 @@ if df_filtered.empty:
     )
     st.stop()
 
-# Active Filter Status Strip
 pct_visible = (len(df_filtered) / len(df)) * 100
 st.markdown(
     f'<div class="status-strip">🔎 Showing <b>{len(df_filtered):,}</b> of <b>{len(df):,}</b> bookings '
@@ -193,9 +202,7 @@ cancelled_bookings = int(df_filtered["is_canceled"].sum())
 cancel_rate = (cancelled_bookings / total_bookings) * 100 if total_bookings > 0 else 0.0
 
 avg_adr = float(df_filtered["adr"].mean()) if df_filtered["adr"].notna().any() else 0.0
-revenue_risk = float(
-    df_filtered.loc[df_filtered["is_canceled"] == 1, "adr"].sum()
-)
+revenue_risk = calc_revenue_at_risk(df_filtered)
 repeat_guest_rate = (
     float(df_filtered["is_repeated_guest"].mean()) * 100
     if df_filtered["is_repeated_guest"].notna().any()
@@ -214,7 +221,7 @@ r1_c2.metric("Cancelled Bookings", f"{cancelled_bookings:,}")
 r1_c3.metric("Cancellation Rate", f"{cancel_rate:.2f}%")
 
 r2_c1, r2_c2, r2_c3 = st.columns(3)
-r2_c1.metric("Revenue at Risk (ADR Sum)", f"{revenue_risk:,.0f}")
+r2_c1.metric("Revenue at Risk (ADR × Nights)", f"{revenue_risk:,.0f}")
 r2_c2.metric("Average ADR", f"{avg_adr:.2f}")
 r2_c3.metric("Repeat Guest Rate", f"{repeat_guest_rate:.2f}%")
 
@@ -255,7 +262,7 @@ with ins_left:
         - **Filtered Cancellation Rate:** {cancel_rate:.2f}% ({cancelled_bookings:,} bookings)
         - **Peak Cancellation Month:** {peak_month} ({peak_month_rate:.2f}%)
         - **Highest Risk Deposit:** {top_risk_dep} ({top_risk_dep_rate:.2f}% cancel rate)
-        - **Revenue at Risk (ADR Sum):** {revenue_risk:,.0f}
+        - **Revenue at Risk (ADR × Nights):** {revenue_risk:,.0f}
         """
     )
 
@@ -274,9 +281,9 @@ with st.expander("🎓 Key Takeaways & Actionable Recommendations (Viva / Presen
     st.markdown(
         """
         - **Advance Bookings & Risk:** Longer lead times (`181–365 days` aur `365+ days`) mein cancellation exposure zyada hota hai because guest plans change over time.
-        - **Deposit Policy Nuance:** `Non Refund` bookings mein historical cancellation rate high dikhne ke bawajood risk segments par focus zaroori hai; partial/tiered deposit policies aur confirmation reminders madadgar ho sakte hain.
-        - **Repeat & Special-Request Guests:** Repeat guests aur special requests/booking changes wale bookings mein engagement zyada hota hai, jo lower cancellation risk se juda rehta hai.
-        - **Data Cleaning Impact:** Sidebar ke *Exclude Zero-Night Stays* aur *Exclude ADR Outliers* toggles se dikhaya ja sakta hai ki data cleaning ke baad KPIs aur ADR kaise refine hote hain.
+        - **Meaningful High-Volume Segments:** Low-count niche categories ke bajay high-volume segments (jaise `Online TA` aur `Groups`) par business risk evaluation zyada practical hota hai.
+        - **Revenue at Risk Formula:** `Revenue at Risk = sum(adr * total_nights)` for canceled bookings after excluding zero-night stays and ADR outliers.
+        - **Data Cleaning Impact:** Sidebar ke *Exclude Zero-Night Stays* aur *Exclude ADR Outliers* toggles se data cleaning ka impact live compare kiya ja sakta hai.
         """
     )
 
@@ -567,19 +574,25 @@ with tab_revenue:
         st.plotly_chart(style_fig(fig_adr_trend, height=390), use_container_width=True)
 
     with rev2:
+        risk_mask = df_filtered["is_canceled"] == 1
+        if "is_zero_night" in df_filtered.columns:
+            risk_mask = risk_mask & (df_filtered["is_zero_night"] == 0)
+        if "is_adr_outlier" in df_filtered.columns:
+            risk_mask = risk_mask & (df_filtered["is_adr_outlier"] == 0)
+
         risk_by_seg = (
-            df_filtered[df_filtered["is_canceled"] == 1]
+            df_filtered.loc[risk_mask]
             .groupby("market_segment", as_index=False)
-            .agg(canceled_adr_sum=("adr", "sum"))
-            .sort_values("canceled_adr_sum", ascending=False)
+            .agg(canceled_revenue_risk=("booking_revenue", "sum"))
+            .sort_values("canceled_revenue_risk", ascending=False)
         )
         fig_risk_seg = px.bar(
             risk_by_seg,
             x="market_segment",
-            y="canceled_adr_sum",
+            y="canceled_revenue_risk",
             color="market_segment",
-            title="Revenue at Risk (Canceled ADR Sum) by Market Segment",
-            labels={"market_segment": "Market Segment", "canceled_adr_sum": "Canceled ADR Sum"},
+            title="Revenue at Risk (ADR × Nights) by Market Segment",
+            labels={"market_segment": "Market Segment", "canceled_revenue_risk": "Revenue at Risk"},
         )
         fig_risk_seg.update_xaxes(tickangle=-25)
         st.plotly_chart(style_fig(fig_risk_seg, height=390), use_container_width=True)
@@ -783,13 +796,19 @@ with tab_risk:
         step=10,
     )
 
+    risk_mask_base = df_filtered["is_canceled"] == 1
+    if "is_zero_night" in df_filtered.columns:
+        risk_mask_base = risk_mask_base & (df_filtered["is_zero_night"] == 0)
+    if "is_adr_outlier" in df_filtered.columns:
+        risk_mask_base = risk_mask_base & (df_filtered["is_adr_outlier"] == 0)
+
     combo_df = (
         df_filtered.groupby(["lead_time_bucket", "deposit_type", "market_segment"], as_index=False)
         .agg(
             bookings=("booking_id", "count"),
             cancellations=("is_canceled", "sum"),
             cancel_rate=("is_canceled", lambda s: s.mean() * 100),
-            canceled_adr_sum=("adr", lambda s: s[df_filtered.loc[s.index, "is_canceled"] == 1].sum()),
+            revenue_at_risk=("booking_revenue", lambda s: s[risk_mask_base.loc[s.index]].sum()),
         )
     )
     combo_df = combo_df[combo_df["bookings"] >= min_combo_bookings].sort_values(
@@ -802,7 +821,7 @@ with tab_risk:
                 "bookings": "{:,}",
                 "cancellations": "{:,}",
                 "cancel_rate": "{:.2f}%",
-                "canceled_adr_sum": "{:,.0f}",
+                "revenue_at_risk": "{:,.0f}",
             }
         ),
         use_container_width=True,
@@ -844,7 +863,7 @@ if search_booking_id.strip():
         .str.contains(search_booking_id.strip(), case=False, na=False)
     ]
 
-all_cols = [c for c in explorer_df.columns if c != "arrival_date_dt"]
+all_cols = [c for c in explorer_df.columns if c not in ["arrival_date_dt", "booking_revenue"]]
 default_cols = [
     c
     for c in [
