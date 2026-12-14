@@ -1,0 +1,9 @@
+﻿Test_Name,,,,Result
+No duplicate records,,,,pass
+No missing country values,,,,pass
+No negative ADR values,,,,pass
+No invalid guest records,,,,pass
+Dataset loaded successfully,,,,pass
+,,,,
+,,,,
+,,,,
