@@ -157,6 +157,10 @@ hotel-booking-cancellation-analysis/
 ├── tests/
 │   └── test_pipeline.py
 │
+|
+|── video_script
+|   └── Voiceover_Script.md
+|
 ├── README.md
 └── requirements.txt
 ```
@@ -434,6 +438,7 @@ The project implementation, analytical validation, dashboard development, testin
 | Final Project Report | Completed |
 | Insights Summary | Completed |
 | Technical Documentation | Completed |
+| Video Submission | Completed |
 | GitHub Repository | Ready |
 
 ---
